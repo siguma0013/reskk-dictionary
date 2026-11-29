@@ -33,10 +33,16 @@ var categorySubcategories = map[Category][]Subcategory{
 type Location struct {
 	Category    Category
 	Subcategory Subcategory
+	FileName    FileName
 }
 
-// ParseLocation : <カテゴリ>/<サブカテゴリ>/<ファイル> の形式でパスを検証し、配置を返す
+// ParseLocation : <カテゴリ>/<サブカテゴリ>/<ファイル名> の形式でパスを検証し、配置を返す
 func ParseLocation(path string) (Location, error) {
+	fileName := FileName(filepath.Base(filepath.Clean(path)))
+	if _, ok := allowedFileNames[fileName]; !ok {
+		return Location{}, fmt.Errorf("管理対象外のファイル名です: %q", path)
+	}
+
 	subcategoryDir := filepath.Dir(filepath.Clean(path))
 	subcategory := Subcategory(filepath.Base(subcategoryDir))
 	category := Category(filepath.Base(filepath.Dir(subcategoryDir)))
@@ -48,7 +54,7 @@ func ParseLocation(path string) (Location, error) {
 
 	for _, s := range subcategories {
 		if s == subcategory {
-			return Location{Category: category, Subcategory: subcategory}, nil
+			return Location{Category: category, Subcategory: subcategory, FileName: fileName}, nil
 		}
 	}
 
