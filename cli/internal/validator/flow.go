@@ -19,16 +19,10 @@ func validateEntries[T model.Entry](entries []T, filePath string, yomiValidator 
 	}
 
 	// 索引を取得
-	indexKeys, err := getIndexKeys(loc.FileName)
-	if err != nil {
-		return []error{fmt.Errorf("  - %w", err)}
-	}
+	indexKeys, _ := loc.FileName.GetIndexKeys()
 
 	// 漢字の文字列長を取得
-	length, err := getKanjiLength(loc.Subcategory)
-	if err != nil {
-		return []error{fmt.Errorf("  - %w", err)}
-	}
+	length, _ := loc.Subcategory.GetKanjiLength()
 
 	// 漢字の重複確認用ハッシュマップ
 	seenKanji := make(map[string]struct{})

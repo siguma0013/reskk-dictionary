@@ -97,15 +97,14 @@ var categoryProfiles = map[Category]CategoryProfile{
 //
 // - KanjiLength は管理される漢字の文字列長を定義する
 type SubcategoryProfile struct {
-	Category    Category
 	KanjiLength int
 }
 
 var subcategoryProfiles = map[Subcategory]SubcategoryProfile{
-	JoyoKanji:     {Category: CategoryCharacter, KanjiLength: 1},
-	TwoCharWord:   {Category: CategoryWord, KanjiLength: 2},
-	ThreeCharWord: {Category: CategoryWord, KanjiLength: 3},
-	FourCharWord:  {Category: CategoryWord, KanjiLength: 4},
+	JoyoKanji:     {KanjiLength: 1},
+	TwoCharWord:   {KanjiLength: 2},
+	ThreeCharWord: {KanjiLength: 3},
+	FourCharWord:  {KanjiLength: 4},
 }
 
 // FileProfile は管理される索引文字を定義する
@@ -167,31 +166,18 @@ type Location struct {
 	FileName    FileName
 }
 
-func GetSubcategoryProfile(subcategory Subcategory) (SubcategoryProfile, bool) {
-	profile, ok := subcategoryProfiles[subcategory]
-	return profile, ok
+// GetKanjiLength はサブカテゴリから漢字の文字列長を返す
+func (e Subcategory) GetKanjiLength() (int, bool) {
+	profile, ok := subcategoryProfiles[e]
+
+	return profile.KanjiLength, ok
 }
 
-func GetFileProfile(fileName FileName) (FileProfile, bool) {
-	profile, ok := fileProfiles[fileName]
-	profile.IndexKeys = append([]string(nil), profile.IndexKeys...)
-	return profile, ok
-}
+// GetIndexKeys はファイル名から索引文字を返す
+func (e FileName) GetIndexKeys() ([]string, bool) {
+	profile, ok := fileProfiles[e]
 
-func GetIndexKeys(fileName FileName) ([]string, error) {
-	profile, ok := GetFileProfile(fileName)
-	if !ok {
-		return nil, fmt.Errorf("管理対象外のファイル名です")
-	}
-	return profile.IndexKeys, nil
-}
-
-func GetKanjiLength(subcategory Subcategory) (int, error) {
-	profile, ok := GetSubcategoryProfile(subcategory)
-	if !ok {
-		return 0, fmt.Errorf("管理対象外のディレクトリ名です")
-	}
-	return profile.KanjiLength, nil
+	return profile.IndexKeys, ok
 }
 
 // ParseLocation はファイルパスを検証して構造定義Enumを返却する

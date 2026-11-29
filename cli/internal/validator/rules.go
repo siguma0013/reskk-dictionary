@@ -6,19 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
-
-// getIndexKeys : ファイル名から索引文字を取得
-func getIndexKeys(fileName dictdef.FileName) ([]string, error) {
-	return dictdef.GetIndexKeys(fileName)
-}
-
-// getKanjiLength : サブカテゴリから漢字の文字列長を取得
-func getKanjiLength(subcategory dictdef.Subcategory) (int, error) {
-	return dictdef.GetKanjiLength(subcategory)
-}
 
 // validateKanji : 漢字のバリデーションロジック
 func validateKanji(kanji string, length int, seenKanji map[string]struct{}) error {
