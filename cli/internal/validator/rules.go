@@ -2,119 +2,22 @@ package validator
 
 import (
 	"fmt"
-	"path/filepath"
 	"slices"
 	"strings"
 	"unicode/utf8"
 
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
-// ファイル名と索引文字の関係を表すハッシュマップ
-var indexKeysMatrix = map[string][]string{
-	// あ
-	"01-あ.yaml": {"あ"},
-	"02-い.yaml": {"い"},
-	"03-う.yaml": {"う"},
-	"04-え.yaml": {"え"},
-	"05-お.yaml": {"お"},
-
-	// か
-	"11-か.yaml": {"か", "が"},
-	"12-き.yaml": {"き", "ぎ"},
-	"13-く.yaml": {"く", "ぐ"},
-	"14-け.yaml": {"け", "げ"},
-	"15-こ.yaml": {"こ", "ご"},
-
-	// さ
-	"21-さ.yaml": {"さ", "ざ"},
-	"22-し.yaml": {"し", "じ"},
-	"23-す.yaml": {"す", "ず"},
-	"24-せ.yaml": {"せ", "ぜ"},
-	"25-そ.yaml": {"そ", "ぞ"},
-
-	// た
-	"31-た.yaml": {"た", "だ"},
-	"32-ち.yaml": {"ち", "ぢ"},
-	"33-つ.yaml": {"つ", "づ"},
-	"34-て.yaml": {"て", "で"},
-	"35-と.yaml": {"と", "ど"},
-
-	// な
-	"41-な.yaml": {"な"},
-	"42-に.yaml": {"に"},
-	"43-ぬ.yaml": {"ぬ"},
-	"44-ね.yaml": {"ね"},
-	"45-の.yaml": {"の"},
-
-	// は
-	"51-は.yaml": {"は", "ば", "ぱ"},
-	"52-ひ.yaml": {"ひ", "び", "ぴ"},
-	"53-ふ.yaml": {"ふ", "ぶ", "ぷ"},
-	"54-へ.yaml": {"へ", "べ", "ぺ"},
-	"55-ほ.yaml": {"ほ", "ぼ", "ぽ"},
-
-	// ま
-	"61-ま.yaml": {"ま"},
-	"62-み.yaml": {"み"},
-	"63-む.yaml": {"む"},
-	"64-め.yaml": {"め"},
-	"65-も.yaml": {"も"},
-
-	// や
-	"71-や.yaml": {"や"},
-	"73-ゆ.yaml": {"ゆ"},
-	"75-よ.yaml": {"よ"},
-
-	// ら
-	"81-ら.yaml": {"ら"},
-	"82-り.yaml": {"り"},
-	"83-る.yaml": {"る"},
-	"84-れ.yaml": {"れ"},
-	"85-ろ.yaml": {"ろ"},
-
-	// わ
-	"91-わ.yaml": {"わ"},
+// getIndexKeys : ファイル名から索引文字を取得
+func getIndexKeys(fileName dictdef.FileName) ([]string, error) {
+	return dictdef.GetIndexKeys(fileName)
 }
 
-// getIndexKeys : ファイルパスから索引文字を取得
-func getIndexKeys(filePath string) ([]string, error) {
-	// ファイル名を取得
-	fileName := filepath.Base(filePath)
-
-	// ファイル名から代表読みを取得
-	indexKeys, exists := indexKeysMatrix[fileName]
-
-	// ファイル名チェック
-	if !exists {
-		return nil, fmt.Errorf("管理対象外のファイル名です")
-	}
-
-	return indexKeys, nil
-}
-
-// ディレクトリ名と漢字の文字列長の関係を表すハッシュマップ
-var kanjiLengthMatrix = map[string]int{
-	"常用漢字": 1,
-	"二字熟語": 2,
-	"三字熟語": 3,
-	"四字熟語": 4,
-}
-
-// getKanjiLength : ファイルパスから漢字の文字列長を取得
-func getKanjiLength(filePath string) (int, error) {
-	// ディレクトリ名を取得
-	dirName := filepath.Base(filepath.Dir(filePath))
-
-	// ディレクトリ名から漢字の文字列長を取得
-	length, exists := kanjiLengthMatrix[dirName]
-
-	// ディレクトリ名チェック
-	if !exists {
-		return 0, fmt.Errorf("管理対象外のディレクトリ名です")
-	}
-
-	return length, nil
+// getKanjiLength : サブカテゴリから漢字の文字列長を取得
+func getKanjiLength(subcategory dictdef.Subcategory) (int, error) {
+	return dictdef.GetKanjiLength(subcategory)
 }
 
 // validateKanji : 漢字のバリデーションロジック

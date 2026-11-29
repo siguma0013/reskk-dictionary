@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/loader"
 	"siguma0013/reskk-dictionary/internal/model"
 	"siguma0013/reskk-dictionary/internal/sorter"
@@ -31,31 +32,25 @@ var sortCmd = &cobra.Command{
 			return err
 		}
 
-		// 辞書タイプを取得
-		dicType, err := loader.GetDictionaryType(absPath)
+		// 配置(カテゴリ/サブカテゴリ)を取得
+		loc, err := dictdef.ParseLocation(absPath)
 		if err != nil {
 			return err
 		}
 
-		if dicType == loader.CharacterDictionary {
-			if err := sortCharacterDictionary(absPath); err != nil {
-				return err
-			}
-
-			cmd.Printf("ソート完了: %s\n", path)
-
-			return nil
+		switch loc.Category {
+		case dictdef.CategoryCharacter:
+			err = sortCharacterDictionary(absPath, loc)
+		case dictdef.CategoryWord:
+			err = sortWordDictionary(absPath)
+		default:
+			return fmt.Errorf("未対応のカテゴリです: %q", loc.Category)
+		}
+		if err != nil {
+			return err
 		}
 
-		if dicType == loader.WordDictionary {
-			if err := sortWordDictionary(absPath); err != nil {
-				return err
-			}
-
-			cmd.Printf("ソート完了: %s\n", path)
-
-			return nil
-		}
+		cmd.Printf("ソート完了: %s\n", path)
 
 		return nil
 	},
@@ -65,7 +60,7 @@ func init() {
 	rootCmd.AddCommand(sortCmd)
 }
 
-func sortCharacterDictionary(path string) error {
+func sortCharacterDictionary(path string, loc dictdef.Location) error {
 	data, err := loader.LoadYaml[model.Characters](path)
 	if err != nil {
 		return err
@@ -76,8 +71,8 @@ func sortCharacterDictionary(path string) error {
 		return errors.Join(errs...)
 	}
 
-	if filepath.Base(filepath.Dir(path)) == "常用漢字" {
-		return fmt.Errorf("常用漢字はソート対象外です")
+	if loc.Subcategory == dictdef.JoyoKanji {
+		return fmt.Errorf("%sはソート対象外です", loc.Subcategory)
 	}
 
 	data.Entries = sorter.SortEntries(data.Entries)
