@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"siguma0013/reskk-dictionary/internal/loader"
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -31,7 +31,7 @@ func (e testEntry) GetIndexKey() string {
 func TestGetIndexKeys(t *testing.T) {
 	tests := []struct {
 		name     string
-		fileName loader.FileName
+		fileName dictdef.FileName
 		want     []string
 		wantErr  bool
 	}{
@@ -71,7 +71,7 @@ func TestGetIndexKeys(t *testing.T) {
 func TestGetKanjiLength(t *testing.T) {
 	tests := []struct {
 		name        string
-		subcategory loader.Subcategory
+		subcategory dictdef.Subcategory
 		want        int
 		wantErr     bool
 	}{
