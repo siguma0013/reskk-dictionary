@@ -31,31 +31,25 @@ var sortCmd = &cobra.Command{
 			return err
 		}
 
-		// 辞書タイプを取得
-		dicType, err := loader.GetDictionaryType(absPath)
+		// 配置(カテゴリ/サブカテゴリ)を取得
+		loc, err := loader.ParseLocation(absPath)
 		if err != nil {
 			return err
 		}
 
-		if dicType == loader.CharacterDictionary {
-			if err := sortCharacterDictionary(absPath); err != nil {
-				return err
-			}
-
-			cmd.Printf("ソート完了: %s\n", path)
-
-			return nil
+		switch loc.Category {
+		case loader.CategoryCharacter:
+			err = sortCharacterDictionary(absPath, loc)
+		case loader.CategoryWord:
+			err = sortWordDictionary(absPath)
+		default:
+			return fmt.Errorf("未対応のカテゴリです: %q", loc.Category)
+		}
+		if err != nil {
+			return err
 		}
 
-		if dicType == loader.WordDictionary {
-			if err := sortWordDictionary(absPath); err != nil {
-				return err
-			}
-
-			cmd.Printf("ソート完了: %s\n", path)
-
-			return nil
-		}
+		cmd.Printf("ソート完了: %s\n", path)
 
 		return nil
 	},
@@ -65,7 +59,7 @@ func init() {
 	rootCmd.AddCommand(sortCmd)
 }
 
-func sortCharacterDictionary(path string) error {
+func sortCharacterDictionary(path string, loc loader.Location) error {
 	data, err := loader.LoadYaml[model.Characters](path)
 	if err != nil {
 		return err
@@ -76,7 +70,7 @@ func sortCharacterDictionary(path string) error {
 		return errors.Join(errs...)
 	}
 
-	if filepath.Base(filepath.Dir(path)) == "常用漢字" {
+	if loc.Subcategory == loader.JoyoKanji {
 		return fmt.Errorf("常用漢字はソート対象外です")
 	}
 

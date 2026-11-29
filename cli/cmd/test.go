@@ -40,31 +40,25 @@ to quickly create a Cobra application.`,
 			return err
 		}
 
-		// 辞書タイプを取得
-		dicType, err := loader.GetDictionaryType(absPath)
+		// 配置(カテゴリ/サブカテゴリ)を取得
+		loc, err := loader.ParseLocation(absPath)
 		if err != nil {
 			return err
 		}
 
-		if dicType == loader.CharacterDictionary {
-			if err := processCaracterDictionary(absPath); err != nil {
-				return err
-			}
-
-			cmd.Printf("テスト完了: %s\n", path)
-
-			return nil
+		switch loc.Category {
+		case loader.CategoryCharacter:
+			err = processCaracterDictionary(absPath)
+		case loader.CategoryWord:
+			err = processWordDictionary(absPath)
+		default:
+			return fmt.Errorf("未対応のカテゴリです: %q", loc.Category)
+		}
+		if err != nil {
+			return err
 		}
 
-		if dicType == loader.WordDictionary {
-			if err := processWordDictionary(absPath); err != nil {
-				return err
-			}
-
-			cmd.Printf("テスト完了: %s\n", path)
-
-			return nil
-		}
+		cmd.Printf("テスト完了: %s\n", path)
 
 		return nil
 	},

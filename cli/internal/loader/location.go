@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 )
 
-// Category : 辞書のカテゴリ(種別)。DictionaryType の置き換えまでは独立して定義する
+// Category : 辞書のカテゴリ(種別)
 type Category string
 
 const (
