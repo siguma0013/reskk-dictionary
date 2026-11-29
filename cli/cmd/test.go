@@ -49,12 +49,13 @@ to quickly create a Cobra application.`,
 
 		switch loc.Category {
 		case dictdef.CategoryCharacter:
-			err = processCaracterDictionary(absPath)
+			err = processCaracterDictionary(absPath, loc)
 		case dictdef.CategoryWord:
-			err = processWordDictionary(absPath)
+			err = processWordDictionary(absPath, loc)
 		default:
 			return fmt.Errorf("未対応のカテゴリです: %q", loc.Category)
 		}
+
 		if err != nil {
 			return err
 		}
@@ -80,14 +81,14 @@ func init() {
 	// testCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }
 
-func processCaracterDictionary(path string) error {
+func processCaracterDictionary(path string, loc dictdef.Location) error {
+	// ファイル読み込み
 	data, err := loader.LoadYaml[model.Characters](path)
-
 	if err != nil {
 		return err
 	}
 
-	if errs := validator.ValidateCharacters(data, path); len(errs) > 0 {
+	if errs := validator.ValidateCharacters(data, loc); len(errs) > 0 {
 		errs = append([]error{fmt.Errorf("validation error: %q", path)}, errs...)
 		return errors.Join(errs...)
 	}
@@ -95,14 +96,14 @@ func processCaracterDictionary(path string) error {
 	return nil
 }
 
-func processWordDictionary(path string) error {
+func processWordDictionary(path string, loc dictdef.Location) error {
+	// ファイル読み込み
 	data, err := loader.LoadYaml[model.Words](path)
-
 	if err != nil {
 		return err
 	}
 
-	if errs := validator.ValidateWords(data, path); len(errs) > 0 {
+	if errs := validator.ValidateWords(data, loc); len(errs) > 0 {
 		errs = append([]error{fmt.Errorf("validation error: %q", path)}, errs...)
 		return errors.Join(errs...)
 	}

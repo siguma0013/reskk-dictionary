@@ -8,15 +8,9 @@ import (
 )
 
 // バリデーションの基本処理
-func validateEntries[T model.Entry](entries []T, filePath string, yomiValidator func(T) []error) []error {
+func validateEntries[T model.Entry](entries []T, loc dictdef.Location, yomiValidator func(T) []error) []error {
 	// 全体のバリデーション結果
 	var errs []error
-
-	// 配置(カテゴリ/サブカテゴリ/ファイル名)を取得
-	loc, err := dictdef.ParseLocation(filePath)
-	if err != nil {
-		return []error{fmt.Errorf("  - %w", err)}
-	}
 
 	// 索引を取得
 	indexKeys, _ := loc.FileName.GetIndexKeys()

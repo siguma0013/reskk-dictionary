@@ -42,10 +42,11 @@ var sortCmd = &cobra.Command{
 		case dictdef.CategoryCharacter:
 			err = sortCharacterDictionary(absPath, loc)
 		case dictdef.CategoryWord:
-			err = sortWordDictionary(absPath)
+			err = sortWordDictionary(absPath, loc)
 		default:
 			return fmt.Errorf("未対応のカテゴリです: %q", loc.Category)
 		}
+
 		if err != nil {
 			return err
 		}
@@ -61,12 +62,13 @@ func init() {
 }
 
 func sortCharacterDictionary(path string, loc dictdef.Location) error {
+	// ファイル読み込み
 	data, err := loader.LoadYaml[model.Characters](path)
 	if err != nil {
 		return err
 	}
 
-	if errs := validator.ValidateCharacters(data, path); len(errs) > 0 {
+	if errs := validator.ValidateCharacters(data, loc); len(errs) > 0 {
 		errs = append([]error{fmt.Errorf("validation error: %q", path)}, errs...)
 		return errors.Join(errs...)
 	}
@@ -80,13 +82,14 @@ func sortCharacterDictionary(path string, loc dictdef.Location) error {
 	return loader.SaveYaml(path, data)
 }
 
-func sortWordDictionary(path string) error {
+func sortWordDictionary(path string, loc dictdef.Location) error {
+	// ファイル読み込み
 	data, err := loader.LoadYaml[model.Words](path)
 	if err != nil {
 		return err
 	}
 
-	if errs := validator.ValidateWords(data, path); len(errs) > 0 {
+	if errs := validator.ValidateWords(data, loc); len(errs) > 0 {
 		errs = append([]error{fmt.Errorf("validation error: %q", path)}, errs...)
 		return errors.Join(errs...)
 	}

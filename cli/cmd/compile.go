@@ -76,7 +76,7 @@ func compileFile(dict model.Dictionary, path string) error {
 		if err != nil {
 			return err
 		}
-		if errs := validator.ValidateCharacters(data, path); len(errs) > 0 {
+		if errs := validator.ValidateCharacters(data, loc); len(errs) > 0 {
 			return errors.Join(errs...)
 		}
 		for _, entry := range data.Entries {
@@ -87,7 +87,7 @@ func compileFile(dict model.Dictionary, path string) error {
 		if err != nil {
 			return err
 		}
-		if errs := validator.ValidateWords(data, path); len(errs) > 0 {
+		if errs := validator.ValidateWords(data, loc); len(errs) > 0 {
 			return errors.Join(errs...)
 		}
 		for _, entry := range data.Entries {
