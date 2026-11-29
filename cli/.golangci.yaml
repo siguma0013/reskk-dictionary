@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.jsonschema.json
+version: "2"
+
+linters:
+  settings:
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - performance
+        - style
+      disabled-checks:
+        - dupImport
+
+    revive:
+      severity: warning
+      confidence: 0.8
+      enable-default-rules: true
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: receiver-naming
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: indent-error-flow
+        - name: unexported-return
+        - name: unused-parameter
+        - name: unused-receiver
+
+formatters:
+  settings:
+    gofumpt:
+      module-path: "siguma0013/reskk-dictionary"
+      extra:
+        group-params: true
+        clothe-returns: true
+        balance-calls: true
