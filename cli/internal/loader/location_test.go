@@ -9,8 +9,8 @@ func TestParseLocation(t *testing.T) {
 		want    Location
 		wantErr bool
 	}{
-		{"単漢字", "/dictionary/単漢字/常用漢字/01-あ.yaml", Location{CharacterDictionary, JoyoKanji}, false},
-		{"熟語", "/dictionary/熟語/二字熟語/11-か.yaml", Location{WordDictionary, TwoCharWord}, false},
+		{"単漢字", "/dictionary/単漢字/常用漢字/01-あ.yaml", Location{CategoryCharacter, JoyoKanji}, false},
+		{"熟語", "/dictionary/熟語/二字熟語/11-か.yaml", Location{CategoryWord, TwoCharWord}, false},
 		{"サブカテゴリなし", "/dictionary/熟語/a.yaml", Location{}, true},
 		{"カテゴリ不一致", "/dictionary/単漢字/二字熟語/a.yaml", Location{}, true},
 		{"カテゴリなし", "/dictionary/二字熟語/a.yaml", Location{}, true},

@@ -5,8 +5,13 @@ import (
 	"path/filepath"
 )
 
-// Category : 辞書のカテゴリ(種別)。DictionaryType と同一
-type Category = DictionaryType
+// Category : 辞書のカテゴリ(種別)。DictionaryType の置き換えまでは独立して定義する
+type Category string
+
+const (
+	CategoryCharacter Category = "単漢字"
+	CategoryWord      Category = "熟語"
+)
 
 // Subcategory : カテゴリ配下のサブカテゴリ
 type Subcategory string
@@ -20,8 +25,8 @@ const (
 
 // categorySubcategories : カテゴリと、配置を許可するサブカテゴリの対応
 var categorySubcategories = map[Category][]Subcategory{
-	CharacterDictionary: {JoyoKanji},
-	WordDictionary:      {TwoCharWord, ThreeCharWord, FourCharWord},
+	CategoryCharacter: {JoyoKanji},
+	CategoryWord:      {TwoCharWord, ThreeCharWord, FourCharWord},
 }
 
 // Location : ファイルパスから解決した辞書上の配置
