@@ -1,0 +1,51 @@
+package loader
+
+import (
+	"fmt"
+	"path/filepath"
+)
+
+// Category : 辞書のカテゴリ(種別)。DictionaryType と同一
+type Category = DictionaryType
+
+// Subcategory : カテゴリ配下のサブカテゴリ
+type Subcategory string
+
+const (
+	JoyoKanji     Subcategory = "常用漢字"
+	TwoCharWord   Subcategory = "二字熟語"
+	ThreeCharWord Subcategory = "三字熟語"
+	FourCharWord  Subcategory = "四字熟語"
+)
+
+// categorySubcategories : カテゴリと、配置を許可するサブカテゴリの対応
+var categorySubcategories = map[Category][]Subcategory{
+	CharacterDictionary: {JoyoKanji},
+	WordDictionary:      {TwoCharWord, ThreeCharWord, FourCharWord},
+}
+
+// Location : ファイルパスから解決した辞書上の配置
+type Location struct {
+	Category    Category
+	Subcategory Subcategory
+}
+
+// ParseLocation : <カテゴリ>/<サブカテゴリ>/<ファイル> の形式でパスを検証し、配置を返す
+func ParseLocation(path string) (Location, error) {
+	subcategoryDir := filepath.Dir(filepath.Clean(path))
+	subcategory := Subcategory(filepath.Base(subcategoryDir))
+	category := Category(filepath.Base(filepath.Dir(subcategoryDir)))
+
+	subcategories, ok := categorySubcategories[category]
+	if !ok {
+		return Location{}, fmt.Errorf("管理対象外のカテゴリです: %q", path)
+	}
+
+	for _, s := range subcategories {
+		if s == subcategory {
+			return Location{Category: category, Subcategory: subcategory}, nil
+		}
+	}
+
+	return Location{}, fmt.Errorf("カテゴリ %q に属さないサブカテゴリです: %q", category, path)
+}
