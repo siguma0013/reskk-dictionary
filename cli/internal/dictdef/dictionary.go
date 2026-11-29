@@ -117,6 +117,7 @@ type Location struct {
 
 func GetCategoryProfile(category Category) (CategoryProfile, bool) {
 	profile, ok := categoryProfiles[category]
+	profile.Subcategories = append([]Subcategory(nil), profile.Subcategories...)
 	return profile, ok
 }
 
@@ -127,6 +128,7 @@ func GetSubcategoryProfile(subcategory Subcategory) (SubcategoryProfile, bool) {
 
 func GetFileProfile(fileName FileName) (FileProfile, bool) {
 	profile, ok := fileProfiles[fileName]
+	profile.IndexKeys = append([]string(nil), profile.IndexKeys...)
 	return profile, ok
 }
 
