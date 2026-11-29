@@ -72,6 +72,24 @@ func TestCompileEmptyDictionary(t *testing.T) {
 	}
 }
 
+func TestCompileRelativeInputPath(t *testing.T) {
+	dir := t.TempDir()
+	input := compileFixture(t, dir, "単漢字", "常用漢字", "entries: []\n")
+	output := filepath.Join(dir, "dictionary.json")
+	t.Chdir(filepath.Dir(input))
+
+	if err := runCompile("-o", output, filepath.Base(input)); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "{}\n" {
+		t.Errorf("出力 = %q, want empty object", got)
+	}
+}
+
 func TestCompileFailuresKeepOutput(t *testing.T) {
 	dir := t.TempDir()
 	valid := compileFixture(t, dir, "単漢字", "常用漢字", "entries: []\n")
