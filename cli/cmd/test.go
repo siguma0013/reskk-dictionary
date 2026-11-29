@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/loader"
 	"siguma0013/reskk-dictionary/internal/model"
 	"siguma0013/reskk-dictionary/internal/sorter"
@@ -41,15 +42,15 @@ to quickly create a Cobra application.`,
 		}
 
 		// 配置(カテゴリ/サブカテゴリ)を取得
-		loc, err := loader.ParseLocation(absPath)
+		loc, err := dictdef.ParseLocation(absPath)
 		if err != nil {
 			return err
 		}
 
 		switch loc.Category {
-		case loader.CategoryCharacter:
+		case dictdef.CategoryCharacter:
 			err = processCaracterDictionary(absPath)
-		case loader.CategoryWord:
+		case dictdef.CategoryWord:
 			err = processWordDictionary(absPath)
 		default:
 			return fmt.Errorf("未対応のカテゴリです: %q", loc.Category)

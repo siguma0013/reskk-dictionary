@@ -1,6 +1,9 @@
-package loader
+package dictdef
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestParseLocation(t *testing.T) {
 	tests := []struct {
@@ -28,5 +31,35 @@ func TestParseLocation(t *testing.T) {
 				t.Errorf("got %+v, want %+v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestFileProfileMatchesAllowedNames(t *testing.T) {
+	for fileName := range fileProfiles {
+		if !IsAllowedFileName(fileName) {
+			t.Errorf("IsAllowedFileName(%q) = false", fileName)
+		}
+	}
+
+	if IsAllowedFileName(FileName("99-unknown.yaml")) {
+		t.Error("unknown file name is allowed")
+	}
+}
+
+func TestProfiles(t *testing.T) {
+	indexKeys, err := GetIndexKeys(FileKa)
+	if err != nil {
+		t.Fatalf("GetIndexKeys() error = %v", err)
+	}
+	if strings.Join(indexKeys, ",") != "か,が" {
+		t.Errorf("GetIndexKeys() = %v", indexKeys)
+	}
+
+	length, err := GetKanjiLength(TwoCharWord)
+	if err != nil {
+		t.Fatalf("GetKanjiLength() error = %v", err)
+	}
+	if length != 2 {
+		t.Errorf("GetKanjiLength() = %d, want 2", length)
 	}
 }
