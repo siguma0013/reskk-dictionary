@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"siguma0013/reskk-dictionary/internal/loader"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -30,30 +31,30 @@ func (e testEntry) GetIndexKey() string {
 func TestGetIndexKeys(t *testing.T) {
 	tests := []struct {
 		name     string
-		filePath string
+		fileName loader.FileName
 		want     []string
 		wantErr  bool
 	}{
 		{
 			name:     "あ行のファイル名から「あ」の索引文字を取得できる",
-			filePath: "/dictionary/あ/01-あ.yaml",
+			fileName: "01-あ.yaml",
 			want:     []string{"あ"},
 		},
 		{
 			name:     "濁音を含むファイル名から複数の索引文字を取得できる",
-			filePath: "/dictionary/か/11-か.yaml",
+			fileName: "11-か.yaml",
 			want:     []string{"か", "が"},
 		},
 		{
 			name:     "管理対象外のファイル名ではエラーになる",
-			filePath: "/dictionary/未知/99-unknown.yaml",
+			fileName: "99-unknown.yaml",
 			wantErr:  true,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := getIndexKeys(tt.filePath)
+			got, err := getIndexKeys(tt.fileName)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("getIndexKeys() error = %v, wantErr %v", err, tt.wantErr)
 			}
@@ -69,41 +70,41 @@ func TestGetIndexKeys(t *testing.T) {
 
 func TestGetKanjiLength(t *testing.T) {
 	tests := []struct {
-		name     string
-		filePath string
-		want     int
-		wantErr  bool
+		name        string
+		subcategory loader.Subcategory
+		want        int
+		wantErr     bool
 	}{
 		{
-			name:     "常用漢字ディレクトリでは文字列長1を取得できる",
-			filePath: "/dictionary/常用漢字/01-あ.yaml",
-			want:     1,
+			name:        "常用漢字ディレクトリでは文字列長1を取得できる",
+			subcategory: "常用漢字",
+			want:        1,
 		},
 		{
-			name:     "二字熟語ディレクトリでは文字列長2を取得できる",
-			filePath: "/dictionary/二字熟語/11-か.yaml",
-			want:     2,
+			name:        "二字熟語ディレクトリでは文字列長2を取得できる",
+			subcategory: "二字熟語",
+			want:        2,
 		},
 		{
-			name:     "三字熟語ディレクトリでは文字列長3を取得できる",
-			filePath: "/dictionary/三字熟語/21-さ.yaml",
-			want:     3,
+			name:        "三字熟語ディレクトリでは文字列長3を取得できる",
+			subcategory: "三字熟語",
+			want:        3,
 		},
 		{
-			name:     "四字熟語ディレクトリでは文字列長4を取得できる",
-			filePath: "/dictionary/四字熟語/31-た.yaml",
-			want:     4,
+			name:        "四字熟語ディレクトリでは文字列長4を取得できる",
+			subcategory: "四字熟語",
+			want:        4,
 		},
 		{
-			name:     "管理対象外のディレクトリではエラーになる",
-			filePath: "/dictionary/五字熟語/41-な.yaml",
-			wantErr:  true,
+			name:        "管理対象外のディレクトリではエラーになる",
+			subcategory: "五字熟語",
+			wantErr:     true,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := getKanjiLength(tt.filePath)
+			got, err := getKanjiLength(tt.subcategory)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("getKanjiLength() error = %v, wantErr %v", err, tt.wantErr)
 			}

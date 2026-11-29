@@ -71,7 +71,7 @@ func sortCharacterDictionary(path string, loc loader.Location) error {
 	}
 
 	if loc.Subcategory == loader.JoyoKanji {
-		return fmt.Errorf("常用漢字はソート対象外です")
+		return fmt.Errorf("%sはソート対象外です", loc.Subcategory)
 	}
 
 	data.Entries = sorter.SortEntries(data.Entries)

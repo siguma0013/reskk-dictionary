@@ -3,6 +3,7 @@ package validator
 import (
 	"fmt"
 
+	"siguma0013/reskk-dictionary/internal/loader"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -11,22 +12,22 @@ func validateEntries[T model.Entry](entries []T, filePath string, yomiValidator 
 	// 全体のバリデーション結果
 	var errs []error
 
-	// 索引を取得
-	indexKeys, err := getIndexKeys(filePath)
+	// 配置(カテゴリ/サブカテゴリ/ファイル名)を取得
+	loc, err := loader.ParseLocation(filePath)
 	if err != nil {
-		errs = append(errs, fmt.Errorf("  - %w", err))
+		return []error{fmt.Errorf("  - %w", err)}
+	}
+
+	// 索引を取得
+	indexKeys, err := getIndexKeys(loc.FileName)
+	if err != nil {
+		return []error{fmt.Errorf("  - %w", err)}
 	}
 
 	// 漢字の文字列長を取得
-	length, err := getKanjiLength(filePath)
+	length, err := getKanjiLength(loc.Subcategory)
 	if err != nil {
-		errs = append(errs, fmt.Errorf("  - %w", err))
-	}
-
-	// 配置に問題があるかチェック
-	if len(errs) > 0 {
-		// 問題がある場合は内容をチェックせずにreturn
-		return errs
+		return []error{fmt.Errorf("  - %w", err)}
 	}
 
 	// 漢字の重複確認用ハッシュマップ
