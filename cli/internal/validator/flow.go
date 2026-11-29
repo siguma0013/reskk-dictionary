@@ -3,7 +3,7 @@ package validator
 import (
 	"fmt"
 
-	"siguma0013/reskk-dictionary/internal/loader"
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -13,7 +13,7 @@ func validateEntries[T model.Entry](entries []T, filePath string, yomiValidator 
 	var errs []error
 
 	// 配置(カテゴリ/サブカテゴリ/ファイル名)を取得
-	loc, err := loader.ParseLocation(filePath)
+	loc, err := dictdef.ParseLocation(filePath)
 	if err != nil {
 		return []error{fmt.Errorf("  - %w", err)}
 	}

@@ -6,109 +6,18 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"siguma0013/reskk-dictionary/internal/loader"
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
-// ファイル名と索引文字の関係を表すハッシュマップ
-var indexKeysMatrix = map[loader.FileName][]string{
-	// あ
-	loader.FileA: {"あ"},
-	loader.FileI: {"い"},
-	loader.FileU: {"う"},
-	loader.FileE: {"え"},
-	loader.FileO: {"お"},
-
-	// か
-	loader.FileKa: {"か", "が"},
-	loader.FileKi: {"き", "ぎ"},
-	loader.FileKu: {"く", "ぐ"},
-	loader.FileKe: {"け", "げ"},
-	loader.FileKo: {"こ", "ご"},
-
-	// さ
-	loader.FileSa:  {"さ", "ざ"},
-	loader.FileShi: {"し", "じ"},
-	loader.FileSu:  {"す", "ず"},
-	loader.FileSe:  {"せ", "ぜ"},
-	loader.FileSo:  {"そ", "ぞ"},
-
-	// た
-	loader.FileTa:  {"た", "だ"},
-	loader.FileChi: {"ち", "ぢ"},
-	loader.FileTsu: {"つ", "づ"},
-	loader.FileTe:  {"て", "で"},
-	loader.FileTo:  {"と", "ど"},
-
-	// な
-	loader.FileNa: {"な"},
-	loader.FileNi: {"に"},
-	loader.FileNu: {"ぬ"},
-	loader.FileNe: {"ね"},
-	loader.FileNo: {"の"},
-
-	// は
-	loader.FileHa: {"は", "ば", "ぱ"},
-	loader.FileHi: {"ひ", "び", "ぴ"},
-	loader.FileFu: {"ふ", "ぶ", "ぷ"},
-	loader.FileHe: {"へ", "べ", "ぺ"},
-	loader.FileHo: {"ほ", "ぼ", "ぽ"},
-
-	// ま
-	loader.FileMa: {"ま"},
-	loader.FileMi: {"み"},
-	loader.FileMu: {"む"},
-	loader.FileMe: {"め"},
-	loader.FileMo: {"も"},
-
-	// や
-	loader.FileYa: {"や"},
-	loader.FileYu: {"ゆ"},
-	loader.FileYo: {"よ"},
-
-	// ら
-	loader.FileRa: {"ら"},
-	loader.FileRi: {"り"},
-	loader.FileRu: {"る"},
-	loader.FileRe: {"れ"},
-	loader.FileRo: {"ろ"},
-
-	// わ
-	loader.FileWa: {"わ"},
-}
-
 // getIndexKeys : ファイル名から索引文字を取得
-func getIndexKeys(fileName loader.FileName) ([]string, error) {
-	// ファイル名から代表読みを取得
-	indexKeys, exists := indexKeysMatrix[fileName]
-
-	// ファイル名チェック
-	if !exists {
-		return nil, fmt.Errorf("管理対象外のファイル名です")
-	}
-
-	return indexKeys, nil
-}
-
-// サブカテゴリと漢字の文字列長の関係を表すハッシュマップ
-var kanjiLengthMatrix = map[loader.Subcategory]int{
-	loader.JoyoKanji:     1,
-	loader.TwoCharWord:   2,
-	loader.ThreeCharWord: 3,
-	loader.FourCharWord:  4,
+func getIndexKeys(fileName dictdef.FileName) ([]string, error) {
+	return dictdef.GetIndexKeys(fileName)
 }
 
 // getKanjiLength : サブカテゴリから漢字の文字列長を取得
-func getKanjiLength(subcategory loader.Subcategory) (int, error) {
-	// サブカテゴリから漢字の文字列長を取得
-	length, exists := kanjiLengthMatrix[subcategory]
-
-	// ディレクトリ名チェック
-	if !exists {
-		return 0, fmt.Errorf("管理対象外のディレクトリ名です")
-	}
-
-	return length, nil
+func getKanjiLength(subcategory dictdef.Subcategory) (int, error) {
+	return dictdef.GetKanjiLength(subcategory)
 }
 
 // validateKanji : 漢字のバリデーションロジック
