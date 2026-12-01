@@ -3,7 +3,7 @@ package cmd
 import (
 	"errors"
 	"fmt"
-	"path/filepath"
+
 	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/loader"
 	"siguma0013/reskk-dictionary/internal/model"
@@ -21,28 +21,23 @@ var sortCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		path := args[0]
 
-		// 存在確認
-		if err := loader.FileExists(path); err != nil {
-			return err
-		}
-
-		// 絶対パスに変換
-		absPath, err := filepath.Abs(path)
+		// 入力ファイルパスの正規化
+		yamlFilePath, err := loader.NewYamlFilePath(path)
 		if err != nil {
 			return err
 		}
 
 		// 配置(カテゴリ/サブカテゴリ)を取得
-		loc, err := dictdef.ParseLocation(absPath)
+		loc, err := dictdef.ParseLocation(yamlFilePath)
 		if err != nil {
 			return err
 		}
 
 		switch loc.Category {
 		case dictdef.CategoryCharacter:
-			err = sortCharacterDictionary(absPath, loc)
+			err = sortCharacterDictionary(yamlFilePath, loc)
 		case dictdef.CategoryWord:
-			err = sortWordDictionary(absPath, loc)
+			err = sortWordDictionary(yamlFilePath, loc)
 		default:
 			return fmt.Errorf("未対応のカテゴリです: %q", loc.Category)
 		}
@@ -61,7 +56,7 @@ func init() {
 	rootCmd.AddCommand(sortCmd)
 }
 
-func sortCharacterDictionary(path string, loc dictdef.Location) error {
+func sortCharacterDictionary(path loader.YamlFilePath, loc dictdef.Location) error {
 	// ファイル読み込み
 	data, err := loader.LoadYaml[model.Characters](path)
 	if err != nil {
@@ -82,7 +77,7 @@ func sortCharacterDictionary(path string, loc dictdef.Location) error {
 	return loader.SaveYaml(path, data)
 }
 
-func sortWordDictionary(path string, loc dictdef.Location) error {
+func sortWordDictionary(path loader.YamlFilePath, loc dictdef.Location) error {
 	// ファイル読み込み
 	data, err := loader.LoadYaml[model.Words](path)
 	if err != nil {

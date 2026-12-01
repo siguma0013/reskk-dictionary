@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+
+	"siguma0013/reskk-dictionary/internal/loader"
 )
 
 // Category は辞書データの種別を定義する
@@ -183,11 +185,11 @@ func (e FileName) GetIndexKeys() ([]string, bool) {
 // ParseLocation はファイルパスを検証して構造定義Enumを返却する
 //
 // 文字列Enumに変換し、profileに定義があることを確認することで変換の妥当性を担保する
-func ParseLocation(path string) (Location, error) {
-	subcategoryDir := filepath.Dir(path)
+func ParseLocation(path loader.YamlFilePath) (Location, error) {
+	subcategoryDir := filepath.Dir(path.String())
 	categoryDir := filepath.Dir(subcategoryDir)
 
-	category := Category(categoryDir)
+	category := Category(filepath.Base(categoryDir))
 
 	categoryProfile, ok := categoryProfiles[category]
 
@@ -196,7 +198,7 @@ func ParseLocation(path string) (Location, error) {
 		return Location{}, fmt.Errorf("管理対象外のカテゴリです: %q", path)
 	}
 
-	subcategory := Subcategory(subcategoryDir)
+	subcategory := Subcategory(filepath.Base(subcategoryDir))
 
 	// サブカテゴリ検証
 	if _, ok := subcategoryProfiles[subcategory]; !ok {
@@ -208,7 +210,7 @@ func ParseLocation(path string) (Location, error) {
 		return Location{}, fmt.Errorf("カテゴリ[%q]に属さないサブカテゴリです: %q", category, path)
 	}
 
-	fileName := FileName(filepath.Base(path))
+	fileName := FileName(filepath.Base(path.String()))
 
 	// ファイル名検証
 	if _, ok := fileProfiles[fileName]; !ok {

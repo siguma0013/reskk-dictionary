@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/loader"
@@ -33,22 +32,20 @@ func newCompileCommand() *cobra.Command {
 
 			dict := model.Dictionary{}
 			for _, path := range args {
-				absPath, err := filepath.Abs(path)
+				// 入力ファイルパスの正規化
+				yamlFilePath, err := loader.NewYamlFilePath(path)
+				if err != nil {
+					return err
+				}
+				inputInfo, err := os.Stat(yamlFilePath.String())
 				if err != nil {
 					return fmt.Errorf("入力 %q: %w", path, err)
 				}
-
-				info, err := os.Stat(absPath)
-				if err != nil {
-					return fmt.Errorf("入力 %q: %w", path, err)
-				}
-				if !info.Mode().IsRegular() {
-					return fmt.Errorf("入力 %q は通常のファイルではありません", path)
-				}
-				if outputInfo != nil && os.SameFile(info, outputInfo) {
+				if outputInfo != nil && os.SameFile(inputInfo, outputInfo) {
 					return fmt.Errorf("出力先 %q は入力ファイルと同じです", output)
 				}
-				if err := compileFile(dict, absPath); err != nil {
+
+				if err := compileFile(dict, yamlFilePath); err != nil {
 					return fmt.Errorf("入力 %q: %w", path, err)
 				}
 			}
@@ -64,7 +61,7 @@ func init() {
 	rootCmd.AddCommand(newCompileCommand())
 }
 
-func compileFile(dict model.Dictionary, path string) error {
+func compileFile(dict model.Dictionary, path loader.YamlFilePath) error {
 	loc, err := dictdef.ParseLocation(path)
 	if err != nil {
 		return err

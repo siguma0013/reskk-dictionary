@@ -8,14 +8,18 @@ import (
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
-func writeYamlTestFile(t *testing.T, content string) string {
+func writeYamlTestFile(t *testing.T, content string) YamlFilePath {
 	t.Helper()
 
 	path := filepath.Join(t.TempDir(), "dictionary.yaml")
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatalf("テスト用YAMLの作成に失敗: %v", err)
 	}
-	return path
+	yamlPath, err := NewYamlFilePath(path)
+	if err != nil {
+		t.Fatalf("テスト用YAMLパスの作成に失敗: %v", err)
+	}
+	return yamlPath
 }
 
 func TestLoadYamlWithCharacterModel(t *testing.T) {
@@ -70,7 +74,8 @@ func TestLoadYamlWithWordModel(t *testing.T) {
 
 func TestLoadYamlErrors(t *testing.T) {
 	t.Run("ファイルが存在しない", func(t *testing.T) {
-		_, err := LoadYaml[model.Characters](filepath.Join(t.TempDir(), "missing.yaml"))
+		path := YamlFilePath{value: filepath.Join(t.TempDir(), "missing.yaml")}
+		_, err := LoadYaml[model.Characters](path)
 		if err == nil {
 			t.Fatal("LoadYaml() error = nil, want error")
 		}
@@ -102,15 +107,19 @@ func TestSaveYamlRoundTrip(t *testing.T) {
 	if err := os.WriteFile(path, []byte("old content"), 0o600); err != nil {
 		t.Fatalf("テスト用ファイルの作成に失敗: %v", err)
 	}
+	yamlPath, err := NewYamlFilePath(path)
+	if err != nil {
+		t.Fatalf("テスト用YAMLパスの作成に失敗: %v", err)
+	}
 	want := model.Words{Entries: []model.WordEntry{
 		{Kanji: "市場", Yomi: []string{"いちば", "しじょう"}},
 	}}
 
-	if err := SaveYaml(path, want); err != nil {
+	if err := SaveYaml(yamlPath, want); err != nil {
 		t.Fatalf("SaveYaml() error = %v", err)
 	}
 
-	got, err := LoadYaml[model.Words](path)
+	got, err := LoadYaml[model.Words](yamlPath)
 	if err != nil {
 		t.Fatalf("LoadYaml() error = %v", err)
 	}
@@ -134,7 +143,7 @@ func TestSaveYamlReplaceFailureKeepsOriginal(t *testing.T) {
 		t.Fatalf("テスト用ディレクトリの作成に失敗: %v", err)
 	}
 
-	err := SaveYaml(path, model.Words{})
+	err := SaveYaml(YamlFilePath{value: path}, model.Words{})
 	if err == nil {
 		t.Fatal("SaveYaml() error = nil, want error")
 	}
