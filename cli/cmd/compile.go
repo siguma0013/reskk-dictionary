@@ -34,23 +34,35 @@ func newCompileCommand() *cobra.Command {
 				return outputStatErr
 			}
 
-			dict := model.Dictionary{}
-			for _, path := range args {
-				// 入力ファイルパスの正規化
+			inputs := make([]loader.YamlFilePath, len(args))
+
+			// 重複チェックを一度に行う
+			for i, path := range args {
 				yamlFilePath, err := loader.NewYamlFilePath(path)
 				if err != nil {
 					return err
 				}
-				inputInfo, err := os.Stat(yamlFilePath.String())
+
+				iuputInfo, err := os.Stat(yamlFilePath.String())
 				if err != nil {
-					return fmt.Errorf("入力 %q: %w", path, err)
-				}
-				if outputInfo != nil && os.SameFile(inputInfo, outputInfo) {
-					return fmt.Errorf("出力先 %q は入力ファイルと同じです", output)
+					return err
 				}
 
-				if err := compileFile(dict, yamlFilePath); err != nil {
-					return fmt.Errorf("入力 %q: %w", path, err)
+				if outputInfo != nil && os.SameFile(iuputInfo, outputInfo) {
+					return errors.Join(
+						fmt.Errorf("入力ファイルと出力ファイルが重複しています"),
+						fmt.Errorf("input : %q", yamlFilePath),
+						fmt.Errorf("output : %q", jsonFilePath),
+					)
+				}
+
+				inputs[i] = yamlFilePath
+			}
+
+			dict := model.Dictionary{}
+			for _, input := range inputs {
+				if err := compileFile(dict, input); err != nil {
+					return fmt.Errorf("入力 %q: %w", input, err)
 				}
 			}
 

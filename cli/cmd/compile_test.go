@@ -132,6 +132,8 @@ func TestCompileFailuresKeepOutput(t *testing.T) {
 	}
 }
 
+// TestCompileRejectsInputAsOutput は、出力先が入力ファイル本体またはそのシンボリックリンクの場合に、
+// 重複エラーへ入力・出力パスが含まれ、入力ファイルの内容が保持されることを確認する。
 func TestCompileRejectsInputAsOutput(t *testing.T) {
 	dir := t.TempDir()
 	input := compileFixture(t, dir, "単漢字", "常用漢字", "entries: []\n")
@@ -141,8 +143,18 @@ func TestCompileRejectsInputAsOutput(t *testing.T) {
 	}
 	for _, output := range []string{input, alias} {
 		err := runCompile("-o", output, input)
-		if err == nil || !strings.Contains(err.Error(), "入力ファイルと同じ") {
+		if err == nil {
 			t.Errorf("出力先 %q: error = %v", output, err)
+			continue
+		}
+		for _, want := range []string{
+			"入力ファイルと出力ファイルが重複しています",
+			"input : \"" + input + "\"",
+			"output : \"" + output + "\"",
+		} {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("出力先 %q: error = %v, want it to contain %q", output, err, want)
+			}
 		}
 		got, err := os.ReadFile(input)
 		if err != nil || string(got) != "entries: []\n" {
