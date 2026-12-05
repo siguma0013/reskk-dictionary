@@ -21,13 +21,17 @@ func newCompileCommand() *cobra.Command {
 		Short: "辞書YAMLを結合してJSONを生成する",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if output == "" {
-				return fmt.Errorf("出力先を指定してください")
+
+			// 出力ファイルパスの正規化
+			jsonFilePath, err := writer.NewJsonFilePath(output)
+			if err != nil {
+				return err
 			}
 
-			outputInfo, err := os.Stat(output)
-			if err != nil && !errors.Is(err, os.ErrNotExist) {
-				return fmt.Errorf("出力先 %q: %w", output, err)
+			outputInfo, outputStatErr := os.Stat(jsonFilePath.String())
+			if outputStatErr != nil && !errors.Is(outputStatErr, os.ErrNotExist) {
+				// 出力ファイルが存在しない以外のエラーなら中断する
+				return outputStatErr
 			}
 
 			dict := model.Dictionary{}
@@ -49,7 +53,8 @@ func newCompileCommand() *cobra.Command {
 					return fmt.Errorf("入力 %q: %w", path, err)
 				}
 			}
-			return writer.WriteJSON(dict, output)
+
+			return writer.WriteJson(dict, jsonFilePath)
 		},
 	}
 	command.Flags().StringVarP(&output, "output", "o", "", "出力するJSONファイル")
