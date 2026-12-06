@@ -179,7 +179,7 @@ func (e Subcategory) GetKanjiLength() (int, bool) {
 func (e FileName) GetIndexKeys() ([]string, bool) {
 	profile, ok := fileProfiles[e]
 
-	return profile.IndexKeys, ok
+	return slices.Clone(profile.IndexKeys), ok
 }
 
 // ParseLocation はファイルパスを検証して構造定義Enumを返却する
