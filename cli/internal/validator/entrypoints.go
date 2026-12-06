@@ -3,11 +3,12 @@ package validator
 import (
 	"fmt"
 
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
-func ValidateCharacters(characters model.Characters, filePath string) []error {
-	return validateEntries(characters.Entries, filePath, validateCharacterReadings)
+func ValidateCharacters(characters model.Characters, loc dictdef.Location) []error {
+	return validateEntries(characters.Entries, loc, validateCharacterReadings)
 }
 
 func validateCharacterReadings(entry model.CharacterEntry) []error {
@@ -26,8 +27,8 @@ func validateCharacterReadings(entry model.CharacterEntry) []error {
 	return errs
 }
 
-func ValidateWords(words model.Words, filePath string) []error {
-	return validateEntries(words.Entries, filePath, validateWordReadings)
+func ValidateWords(words model.Words, loc dictdef.Location) []error {
+	return validateEntries(words.Entries, loc, validateWordReadings)
 }
 
 func validateWordReadings(entry model.WordEntry) []error {

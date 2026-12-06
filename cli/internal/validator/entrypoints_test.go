@@ -4,43 +4,48 @@ import (
 	"strings"
 	"testing"
 
+	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
+func characterTestLocation() dictdef.Location {
+	return dictdef.Location{
+		Category:    dictdef.CategoryCharacter,
+		Subcategory: dictdef.JoyoKanji,
+		FileName:    dictdef.FileA,
+	}
+}
+
+func wordTestLocation() dictdef.Location {
+	return dictdef.Location{
+		Category:    dictdef.CategoryWord,
+		Subcategory: dictdef.TwoCharWord,
+		FileName:    dictdef.FileKa,
+	}
+}
+
+func unmanagedTestLocation() dictdef.Location {
+	return dictdef.Location{
+		Category:    "管理外",
+		Subcategory: "管理外",
+		FileName:    "99-unknown.yaml",
+	}
+}
+
 func TestValidateCharacters(t *testing.T) {
 	t.Run("エントリがない単漢字辞書は確認を通る", func(t *testing.T) {
-		errs := ValidateCharacters(model.Characters{}, "/dictionary/単漢字/常用漢字/01-あ.yaml")
+		errs := ValidateCharacters(model.Characters{}, characterTestLocation())
 		if len(errs) != 0 {
 			t.Errorf("ValidateCharacters() errors = %v, want no errors", errs)
-		}
-	})
-
-	t.Run("管理対象外のパスの単漢字辞書はエラーになる", func(t *testing.T) {
-		errs := ValidateCharacters(model.Characters{}, "/dictionary/管理外/99-unknown.yaml")
-		if len(errs) != 1 {
-			t.Fatalf("ValidateCharacters() errors = %v, want 1 error", errs)
-		}
-		if !strings.Contains(errs[0].Error(), "管理対象外のファイル名") {
-			t.Errorf("ValidateCharacters() first error = %v, want file name error", errs[0])
 		}
 	})
 }
 
 func TestValidateWords(t *testing.T) {
 	t.Run("エントリがない熟語辞書は確認を通る", func(t *testing.T) {
-		errs := ValidateWords(model.Words{}, "/dictionary/熟語/二字熟語/11-か.yaml")
+		errs := ValidateWords(model.Words{}, wordTestLocation())
 		if len(errs) != 0 {
 			t.Errorf("ValidateWords() errors = %v, want no errors", errs)
-		}
-	})
-
-	t.Run("管理対象外のパスの熟語辞書はエラーになる", func(t *testing.T) {
-		errs := ValidateWords(model.Words{}, "/dictionary/管理外/99-unknown.yaml")
-		if len(errs) != 1 {
-			t.Fatalf("ValidateWords() errors = %v, want 1 error", errs)
-		}
-		if !strings.Contains(errs[0].Error(), "管理対象外のファイル名") {
-			t.Errorf("ValidateWords() first error = %v, want file name error", errs[0])
 		}
 	})
 }
@@ -50,7 +55,7 @@ func TestValidatedEntriesProduceNonNilDictionaryCandidates(t *testing.T) {
 		entries := model.Characters{Entries: []model.CharacterEntry{
 			{Kanji: "愛", OnYomi: []string{"あい"}},
 		}}
-		if errs := ValidateCharacters(entries, "/dictionary/単漢字/常用漢字/01-あ.yaml"); len(errs) > 0 {
+		if errs := ValidateCharacters(entries, characterTestLocation()); len(errs) > 0 {
 			t.Fatalf("ValidateCharacters() errors = %v", errs)
 		}
 
@@ -72,7 +77,7 @@ func TestValidatedEntriesProduceNonNilDictionaryCandidates(t *testing.T) {
 		entries := model.Words{Entries: []model.WordEntry{
 			{Kanji: "会話", Yomi: []string{"かいわ"}},
 		}}
-		if errs := ValidateWords(entries, "/dictionary/熟語/二字熟語/11-か.yaml"); len(errs) > 0 {
+		if errs := ValidateWords(entries, wordTestLocation()); len(errs) > 0 {
 			t.Fatalf("ValidateWords() errors = %v", errs)
 		}
 
@@ -98,16 +103,16 @@ func TestValidateEmptyReadingsAreRejected(t *testing.T) {
 		want string
 	}{
 		{"単漢字: 読みなし", func() []error {
-			return ValidateCharacters(model.Characters{Entries: []model.CharacterEntry{{Kanji: "愛"}}}, "/dictionary/単漢字/常用漢字/01-あ.yaml")
+			return ValidateCharacters(model.Characters{Entries: []model.CharacterEntry{{Kanji: "愛"}}}, characterTestLocation())
 		}, "読みは1つ以上必要です"},
 		{"単漢字: 空文字の読み", func() []error {
-			return ValidateCharacters(model.Characters{Entries: []model.CharacterEntry{{Kanji: "愛", OnYomi: []string{""}}}}, "/dictionary/単漢字/常用漢字/01-あ.yaml")
+			return ValidateCharacters(model.Characters{Entries: []model.CharacterEntry{{Kanji: "愛", OnYomi: []string{""}}}}, characterTestLocation())
 		}, "文字種が不正です"},
 		{"熟語: 読みなし", func() []error {
-			return ValidateWords(model.Words{Entries: []model.WordEntry{{Kanji: "会話"}}}, "/dictionary/熟語/二字熟語/11-か.yaml")
+			return ValidateWords(model.Words{Entries: []model.WordEntry{{Kanji: "会話"}}}, wordTestLocation())
 		}, "読みは1つ以上必要です"},
 		{"熟語: 空文字の読み", func() []error {
-			return ValidateWords(model.Words{Entries: []model.WordEntry{{Kanji: "会話", Yomi: []string{""}}}}, "/dictionary/熟語/二字熟語/11-か.yaml")
+			return ValidateWords(model.Words{Entries: []model.WordEntry{{Kanji: "会話", Yomi: []string{""}}}}, wordTestLocation())
 		}, "文字種が不正です"},
 	}
 

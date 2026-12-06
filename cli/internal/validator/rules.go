@@ -6,19 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
-
-// getIndexKeys : ファイル名から索引文字を取得
-func getIndexKeys(fileName dictdef.FileName) ([]string, error) {
-	return dictdef.GetIndexKeys(fileName)
-}
-
-// getKanjiLength : サブカテゴリから漢字の文字列長を取得
-func getKanjiLength(subcategory dictdef.Subcategory) (int, error) {
-	return dictdef.GetKanjiLength(subcategory)
-}
 
 // validateKanji : 漢字のバリデーションロジック
 func validateKanji(kanji string, length int, seenKanji map[string]struct{}) error {
@@ -60,9 +49,9 @@ const allowOnYomiString = "" +
 
 // 単漢字の訓読みと熟語の読みに許可された文字列
 const allowYomiString = allowOnYomiString +
-	"iue" + // 母音
-	"kstnmry" + // 子音(清音)
-	"gzb" // 子音(濁音)
+	"iueo" + // 母音
+	"kstnmyrw" + // 子音(清音)
+	"gzdb" // 子音(濁音)
 
 // isValidString : 文字列が許可された文字列で構成されているか判定する
 func isValidString(value string, allowStrings string) bool {

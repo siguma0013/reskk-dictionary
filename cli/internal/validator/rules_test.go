@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -26,96 +25,6 @@ func (e testEntry) GetIndexYomi() string {
 
 func (e testEntry) GetIndexKey() string {
 	return e.indexKey
-}
-
-func TestGetIndexKeys(t *testing.T) {
-	tests := []struct {
-		name     string
-		fileName dictdef.FileName
-		want     []string
-		wantErr  bool
-	}{
-		{
-			name:     "あ行のファイル名から「あ」の索引文字を取得できる",
-			fileName: "01-あ.yaml",
-			want:     []string{"あ"},
-		},
-		{
-			name:     "濁音を含むファイル名から複数の索引文字を取得できる",
-			fileName: "11-か.yaml",
-			want:     []string{"か", "が"},
-		},
-		{
-			name:     "管理対象外のファイル名ではエラーになる",
-			fileName: "99-unknown.yaml",
-			wantErr:  true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := getIndexKeys(tt.fileName)
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("getIndexKeys() error = %v, wantErr %v", err, tt.wantErr)
-			}
-			if tt.wantErr {
-				return
-			}
-			if strings.Join(got, ",") != strings.Join(tt.want, ",") {
-				t.Errorf("getIndexKeys() = %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
-
-func TestGetKanjiLength(t *testing.T) {
-	tests := []struct {
-		name        string
-		subcategory dictdef.Subcategory
-		want        int
-		wantErr     bool
-	}{
-		{
-			name:        "常用漢字ディレクトリでは文字列長1を取得できる",
-			subcategory: "常用漢字",
-			want:        1,
-		},
-		{
-			name:        "二字熟語ディレクトリでは文字列長2を取得できる",
-			subcategory: "二字熟語",
-			want:        2,
-		},
-		{
-			name:        "三字熟語ディレクトリでは文字列長3を取得できる",
-			subcategory: "三字熟語",
-			want:        3,
-		},
-		{
-			name:        "四字熟語ディレクトリでは文字列長4を取得できる",
-			subcategory: "四字熟語",
-			want:        4,
-		},
-		{
-			name:        "管理対象外のディレクトリではエラーになる",
-			subcategory: "五字熟語",
-			wantErr:     true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := getKanjiLength(tt.subcategory)
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("getKanjiLength() error = %v, wantErr %v", err, tt.wantErr)
-			}
-			if tt.wantErr {
-				return
-			}
-			if got != tt.want {
-				t.Errorf("getKanjiLength() = %d, want %d", got, tt.want)
-			}
-		})
-	}
 }
 
 func TestValidateKanji(t *testing.T) {

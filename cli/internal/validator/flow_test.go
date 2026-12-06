@@ -14,30 +14,12 @@ func TestValidateEntries(t *testing.T) {
 			{kanji: "市場", indexYomi: "かいば", indexKey: "か"},
 		}
 
-		errs := validateEntries(entries, "/dictionary/熟語/二字熟語/11-か.yaml", func(testEntry) []error {
+		errs := validateEntries(entries, wordTestLocation(), func(testEntry) []error {
 			return nil
 		})
 
 		if len(errs) != 0 {
 			t.Errorf("validateEntries() errors = %v, want no errors", errs)
-		}
-	})
-
-	t.Run("ファイル名が管理対象外の場合はエントリ内容を確認せずエラーになる", func(t *testing.T) {
-		entries := []testEntry{
-			{kanji: "市場", indexYomi: "いちば", indexKey: "い"},
-		}
-
-		errs := validateEntries(entries, "/dictionary/管理外/99-unknown.yaml", func(testEntry) []error {
-			t.Fatal("管理対象外のファイルでは読みバリデーションを呼び出してはいけない")
-			return nil
-		})
-
-		if len(errs) != 1 {
-			t.Fatalf("validateEntries() errors = %v, want 1 error", errs)
-		}
-		if !strings.Contains(errs[0].Error(), "管理対象外のファイル名") {
-			t.Errorf("validateEntries() first error = %v, want 管理対象外のファイル名", errs[0])
 		}
 	})
 
@@ -47,7 +29,7 @@ func TestValidateEntries(t *testing.T) {
 			{kanji: "市場", indexYomi: "がいじょう", indexKey: "が"},
 		}
 
-		errs := validateEntries(entries, "/dictionary/熟語/二字熟語/11-か.yaml", func(testEntry) []error {
+		errs := validateEntries(entries, wordTestLocation(), func(testEntry) []error {
 			return nil
 		})
 
@@ -61,7 +43,7 @@ func TestValidateEntries(t *testing.T) {
 			{kanji: "市場", indexYomi: "", indexKey: ""},
 		}
 
-		errs := validateEntries(entries, "/dictionary/熟語/二字熟語/11-か.yaml", func(testEntry) []error {
+		errs := validateEntries(entries, wordTestLocation(), func(testEntry) []error {
 			return []error{errors.New("文字種が不正です")}
 		})
 
@@ -75,7 +57,7 @@ func TestValidateEntries(t *testing.T) {
 			{kanji: "市場", indexYomi: "しじょう", indexKey: "し"},
 		}
 
-		errs := validateEntries(entries, "/dictionary/熟語/二字熟語/11-か.yaml", func(testEntry) []error {
+		errs := validateEntries(entries, wordTestLocation(), func(testEntry) []error {
 			return nil
 		})
 

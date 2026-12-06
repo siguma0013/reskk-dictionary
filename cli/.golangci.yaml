@@ -36,3 +36,12 @@ formatters:
         group-params: true
         clothe-returns: true
         balance-calls: true
+    gci:
+      no-inline-comments: false
+      no-prefix-comments: false
+      custom-order: true
+      no-lex-order: false
+      sections:
+        - standard
+        - default
+        - localmodule

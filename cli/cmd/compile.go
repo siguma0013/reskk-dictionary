@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"siguma0013/reskk-dictionary/internal/dictdef"
 	"siguma0013/reskk-dictionary/internal/loader"
@@ -22,37 +21,52 @@ func newCompileCommand() *cobra.Command {
 		Short: "辞書YAMLを結合してJSONを生成する",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if output == "" {
-				return fmt.Errorf("出力先を指定してください")
+
+			// 出力ファイルパスの正規化
+			jsonFilePath, err := writer.NewJsonFilePath(output)
+			if err != nil {
+				return err
 			}
 
-			outputInfo, err := os.Stat(output)
-			if err != nil && !errors.Is(err, os.ErrNotExist) {
-				return fmt.Errorf("出力先 %q: %w", output, err)
+			outputInfo, outputStatErr := os.Stat(jsonFilePath.String())
+			if outputStatErr != nil && !errors.Is(outputStatErr, os.ErrNotExist) {
+				// 出力ファイルが存在しない以外のエラーなら中断する
+				return outputStatErr
+			}
+
+			inputs := make([]loader.YamlFilePath, len(args))
+
+			// 重複チェックを一度に行う
+			for i, path := range args {
+				yamlFilePath, err := loader.NewYamlFilePath(path)
+				if err != nil {
+					return err
+				}
+
+				iuputInfo, err := os.Stat(yamlFilePath.String())
+				if err != nil {
+					return err
+				}
+
+				if outputInfo != nil && os.SameFile(iuputInfo, outputInfo) {
+					return errors.Join(
+						fmt.Errorf("入力ファイルと出力ファイルが重複しています"),
+						fmt.Errorf("input : %q", yamlFilePath),
+						fmt.Errorf("output : %q", jsonFilePath),
+					)
+				}
+
+				inputs[i] = yamlFilePath
 			}
 
 			dict := model.Dictionary{}
-			for _, path := range args {
-				absPath, err := filepath.Abs(path)
-				if err != nil {
-					return fmt.Errorf("入力 %q: %w", path, err)
-				}
-
-				info, err := os.Stat(absPath)
-				if err != nil {
-					return fmt.Errorf("入力 %q: %w", path, err)
-				}
-				if !info.Mode().IsRegular() {
-					return fmt.Errorf("入力 %q は通常のファイルではありません", path)
-				}
-				if outputInfo != nil && os.SameFile(info, outputInfo) {
-					return fmt.Errorf("出力先 %q は入力ファイルと同じです", output)
-				}
-				if err := compileFile(dict, absPath); err != nil {
-					return fmt.Errorf("入力 %q: %w", path, err)
+			for _, input := range inputs {
+				if err := compileFile(dict, input); err != nil {
+					return fmt.Errorf("入力 %q: %w", input, err)
 				}
 			}
-			return writer.WriteJSON(dict, output)
+
+			return writer.WriteJson(dict, jsonFilePath)
 		},
 	}
 	command.Flags().StringVarP(&output, "output", "o", "", "出力するJSONファイル")
@@ -64,7 +78,7 @@ func init() {
 	rootCmd.AddCommand(newCompileCommand())
 }
 
-func compileFile(dict model.Dictionary, path string) error {
+func compileFile(dict model.Dictionary, path loader.YamlFilePath) error {
 	loc, err := dictdef.ParseLocation(path)
 	if err != nil {
 		return err
@@ -76,7 +90,7 @@ func compileFile(dict model.Dictionary, path string) error {
 		if err != nil {
 			return err
 		}
-		if errs := validator.ValidateCharacters(data, path); len(errs) > 0 {
+		if errs := validator.ValidateCharacters(data, loc); len(errs) > 0 {
 			return errors.Join(errs...)
 		}
 		for _, entry := range data.Entries {
@@ -87,7 +101,7 @@ func compileFile(dict model.Dictionary, path string) error {
 		if err != nil {
 			return err
 		}
-		if errs := validator.ValidateWords(data, path); len(errs) > 0 {
+		if errs := validator.ValidateWords(data, loc); len(errs) > 0 {
 			return errors.Join(errs...)
 		}
 		for _, entry := range data.Entries {
