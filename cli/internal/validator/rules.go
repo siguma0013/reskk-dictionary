@@ -49,9 +49,9 @@ const allowOnYomiString = "" +
 
 // 単漢字の訓読みと熟語の読みに許可された文字列
 const allowYomiString = allowOnYomiString +
-	"iue" + // 母音
-	"kstnmry" + // 子音(清音)
-	"gzb" // 子音(濁音)
+	"iueo" + // 母音
+	"kstnmyrw" + // 子音(清音)
+	"gzdb" // 子音(濁音)
 
 // isValidString : 文字列が許可された文字列で構成されているか判定する
 func isValidString(value string, allowStrings string) bool {
