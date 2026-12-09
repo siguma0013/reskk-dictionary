@@ -1,11 +1,11 @@
 package sorter
 
 import (
-	"cmp"
 	"fmt"
 	"reflect"
 	"slices"
 
+	"siguma0013/reskk-dictionary/internal/charset"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -14,7 +14,7 @@ func SortEntries[T model.Entry](entries []T) []T {
 	entries = slices.Clone(entries)
 
 	slices.SortStableFunc(entries, func(left, right T) int {
-		return cmp.Compare(left.GetIndexYomi(), right.GetIndexYomi())
+		return charset.Compare(left.GetIndexYomi(), right.GetIndexYomi())
 	})
 
 	return entries

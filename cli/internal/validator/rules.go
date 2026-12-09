@@ -6,6 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"siguma0013/reskk-dictionary/internal/charset"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -26,55 +27,12 @@ func validateKanji(kanji string, length int, seenKanji map[string]struct{}) erro
 	return nil
 }
 
-// 単漢字の音読みに許可された文字列
-const allowOnYomiString = "" +
-	"あいうえお" +
-	"かきくけこ" +
-	"さしすせそ" +
-	"なにぬねの" +
-	"たちつてと" +
-	"はひふへほ" +
-	"まみむめも" +
-	"やゆよ" +
-	"らりるれろ" +
-	"わ" +
-	"ん" +
-	"がぎぐげご" +
-	"ざじずぜぞ" +
-	"だぢづでど" +
-	"ばびぶべぼ" +
-	"ぱぴぷぺぽ" +
-	"っ" +
-	"ゃゅょ"
-
-// 単漢字の訓読みと熟語の読みに許可された文字列
-const allowYomiString = allowOnYomiString +
-	"iueo" + // 母音
-	"kstnmyrw" + // 子音(清音)
-	"gzdb" // 子音(濁音)
-
-// isValidString : 文字列が許可された文字列で構成されているか判定する
-func isValidString(value string, allowStrings string) bool {
-	// 空文字を許可しない
-	if value == "" {
-		return false
-	}
-
-	for _, rune := range value {
-		if !strings.ContainsRune(allowStrings, rune) {
-			return false
-		}
-	}
-
-	return true
-}
-
 // validateYomi : 読みのバリデーションロジック
 func validateYomi(values []string, allowStrings string) error {
 	var invalid []string
 
 	for _, value := range values {
-		if !isValidString(value, allowStrings) {
+		if !charset.IsValid(value, allowStrings) {
 			invalid = append(invalid, value)
 		}
 	}
