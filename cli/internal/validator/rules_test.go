@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"siguma0013/reskk-dictionary/internal/charset"
 	"siguma0013/reskk-dictionary/internal/model"
 )
 
@@ -54,64 +55,22 @@ func TestValidateKanji(t *testing.T) {
 	})
 }
 
-func TestIsValidString(t *testing.T) {
-	tests := []struct {
-		name         string
-		value        string
-		allowStrings string
-		want         bool
-	}{
-		{
-			name:         "許可文字だけで構成された文字列は確認を通る",
-			value:        "あいうえお",
-			allowStrings: allowOnYomiString,
-			want:         true,
-		},
-		{
-			name:         "許可文字に含まれない文字がある場合は確認を通らない",
-			value:        "あxう",
-			allowStrings: allowOnYomiString,
-			want:         false,
-		},
-		{
-			name:         "訓読みと熟語の読みで使用できるアルファベットは確認を通る",
-			value:        "iuekstngzb",
-			allowStrings: allowYomiString,
-			want:         true,
-		},
-		{
-			name:         "空文字列は許可文字列で構成されていると判定されない",
-			value:        "",
-			allowStrings: allowOnYomiString,
-			want:         false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := isValidString(tt.value, tt.allowStrings); got != tt.want {
-				t.Errorf("isValidString() = %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
-
 func TestValidateYomi(t *testing.T) {
 	t.Run("許可された文字種の読みは確認を通る", func(t *testing.T) {
-		if err := validateYomi([]string{"いちば", "しじょう"}, allowYomiString); err != nil {
+		if err := validateYomi([]string{"いちば", "しじょう"}, charset.Yomi); err != nil {
 			t.Errorf("validateYomi() error = %v", err)
 		}
 	})
 
 	t.Run("不正な文字種を含む読みはエラーになる", func(t *testing.T) {
-		err := validateYomi([]string{"市場@"}, allowYomiString)
+		err := validateYomi([]string{"市場@"}, charset.Yomi)
 		if err == nil || !strings.Contains(err.Error(), "市場@") {
 			t.Errorf("validateYomi() error = %v, want 不正な読みを含むエラー", err)
 		}
 	})
 
 	t.Run("複数の不正な読みはエラーにすべて列挙される", func(t *testing.T) {
-		err := validateYomi([]string{"abc", "123"}, allowYomiString)
+		err := validateYomi([]string{"abc", "123"}, charset.Yomi)
 		if err == nil || !strings.Contains(err.Error(), "abc") || !strings.Contains(err.Error(), "123") {
 			t.Errorf("validateYomi() error = %v, want abcと123を含むエラー", err)
 		}

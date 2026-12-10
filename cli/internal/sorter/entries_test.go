@@ -84,6 +84,43 @@ func TestSortEntries(t *testing.T) {
 	})
 }
 
+func yomiEntries(yomis ...string) []testEntry {
+	entries := make([]testEntry, len(yomis))
+	for i, yomi := range yomis {
+		entries[i] = testEntry{kanji: yomi, indexYomi: yomi}
+	}
+	return entries
+}
+
+func TestSortEntriesOrder(t *testing.T) {
+	tests := []struct {
+		name string
+		in   []string
+		want []string
+	}{
+		{"五十音順(あ行からわ行・ん)", []string{"ん", "わ", "ら", "や", "ま", "は", "な", "た", "さ", "か", "あ"}, []string{"あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "ん"}},
+		{"清音の次に濁音が来る", []string{"がい", "かい", "かく"}, []string{"かい", "かく", "がい"}},
+		{"は行は清音・濁音・半濁音の順", []string{"ぱ", "ば", "は"}, []string{"は", "ば", "ぱ"}},
+		{"つの次に促音が来る", []string{"って", "つ", "づ", "て"}, []string{"つ", "っ" + "て", "づ", "て"}},
+		{"や行の小書き文字はやゆよの後ろに並ぶ", []string{"よ", "ゃ", "や", "ゆ", "ゅ", "ょ"}, []string{"や", "ゃ", "ゆ", "ゅ", "よ", "ょ"}},
+		{"接頭辞が同じ場合は短い方が先", []string{"あいう", "あい", "あ"}, []string{"あ", "あい", "あいう"}},
+		{"先頭文字が同じなら次の文字で比較する", []string{"あう", "あえ", "あい"}, []string{"あい", "あう", "あえ"}},
+		{"ひらがなの次にアルファベットが来る", []string{"i", "ん", "あ"}, []string{"あ", "ん", "i"}},
+		{"アルファベットの母音から子音の順", []string{"w", "r", "y", "m", "b", "n", "d", "t", "z", "s", "g", "k", "o", "e", "u", "i"}, []string{"i", "u", "e", "o", "k", "g", "s", "z", "t", "d", "n", "b", "m", "y", "r", "w"}},
+		{"ひらがなとアルファベットの混在", []string{"あk", "あい", "あ"}, []string{"あ", "あい", "あk"}},
+		{"同一の読みは重複しても並ぶ", []string{"い", "あ", "い", "あ"}, []string{"あ", "あ", "い", "い"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := SortEntries(yomiEntries(tt.in...))
+			if want := yomiEntries(tt.want...); !reflect.DeepEqual(got, want) {
+				t.Errorf("SortEntries() = %v, want %v", got, want)
+			}
+		})
+	}
+}
+
 func TestIsSorted(t *testing.T) {
 	t.Run("代表読み順ならソート済みと判定する", func(t *testing.T) {
 		entries := []testEntry{
@@ -93,6 +130,18 @@ func TestIsSorted(t *testing.T) {
 
 		if errs := IsSorted(entries); len(errs) != 0 {
 			t.Errorf("IsSorted() errors = %v, want none", errs)
+		}
+	})
+
+	t.Run("清音の後に濁音が並んでいればソート済みと判定する", func(t *testing.T) {
+		if errs := IsSorted(yomiEntries("か", "かい", "が", "さ")); len(errs) != 0 {
+			t.Errorf("IsSorted() errors = %v, want none", errs)
+		}
+	})
+
+	t.Run("濁音が清音より前にある場合はソート済みと判定しない", func(t *testing.T) {
+		if errs := IsSorted(yomiEntries("が", "か")); len(errs) != 2 {
+			t.Errorf("IsSorted() errors length = %d, want 2", len(errs))
 		}
 	})
 
